@@ -1,73 +1,105 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Sub Goal</title>
+<title>Behoppie Sub Goal</title>
 
-  <style>
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: transparent;
-    }
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+}
 
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: Arial, Helvetica, sans-serif;
-    }
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
 
-    #goal {
-      color: white;
-      font-size: 48px;
-      font-weight: bold;
-      white-space: nowrap;
-      text-shadow: 3px 3px 6px black;
-    }
-  </style>
+#goal {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: white;
+    text-shadow:
+        3px 3px 0px black,
+        -3px -3px 0px black,
+        3px -3px 0px black,
+        -3px 3px 0px black,
+        0px 0px 15px rgba(0,0,0,.5);
+    white-space: nowrap;
+}
+</style>
 </head>
 
 <body>
-  <div id="goal">SUB COUNT: 21 / 30</div>
 
-  <script>
-    const username = "behoppie";
-    const goalAmount = 30;
+<div id="goal">Loading...</div>
 
-    async function updateSubCount() {
-      const goalDisplay = document.getElementById("goal");
+<script>
 
-      try {
+const USERNAME = "behoppie";
+
+function getGoal(subs) {
+
+    if (subs < 30)
+        return 30;
+
+    return Math.ceil((subs + 1) / 10) * 10;
+}
+
+async function updateGoal(){
+
+    const element = document.getElementById("goal");
+
+    try{
+
         const response = await fetch(
-          `https://decapi.me/twitch/subcount/${username}?time=${Date.now()}`,
-          { cache: "no-store" }
+            "https://decapi.me/twitch/subcount/" +
+            USERNAME +
+            "?nocache=" +
+            Date.now(),
+            {cache:"no-store"}
         );
 
-        const result = await response.text();
-        const currentSubs = parseInt(result.trim(), 10);
+        const text = await response.text();
 
-        if (Number.isFinite(currentSubs)) {
-          goalDisplay.textContent =
-            `SUB COUNT: ${currentSubs} / ${goalAmount}`;
-        } else {
-          goalDisplay.textContent =
-            `SUB COUNT: 21 / ${goalAmount}`;
+        const subs = parseInt(text);
+
+        if(!isNaN(subs)){
+
+            const goal = getGoal(subs);
+
+            element.textContent =
+                `SUB GOAL: ${subs} / ${goal}`;
+
+        }else{
+
+            element.textContent =
+                "SUB GOAL: 21 / 30";
+
         }
-      } catch (error) {
-        goalDisplay.textContent =
-          `SUB COUNT: 21 / ${goalAmount}`;
-      }
+
+    }catch{
+
+        element.textContent =
+            "SUB GOAL: 21 / 30";
+
     }
 
-    updateSubCount();
-    setInterval(updateSubCount, 15000);
-  </script>
+}
+
+updateGoal();
+
+setInterval(updateGoal,15000);
+
+</script>
+
 </body>
 </html>
